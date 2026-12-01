@@ -55,6 +55,13 @@
        background:linear-gradient(transparent,rgba(0,0,0,.92) 35%);transform:translateY(120%);transition:transform .25s}
   .sticky.on{transform:none}
   .sticky .btn{max-width:420px;margin:0 auto}
+  .btn{position:relative;overflow:hidden;animation:pulsa 1.6s ease-in-out infinite}
+  .btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+       background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:brilho 2.8s ease-in-out infinite}
+  @keyframes pulsa{0%,100%{transform:scale(1);box-shadow:0 10px 30px rgba(37,211,102,.35)}
+       50%{transform:scale(1.04);box-shadow:0 12px 42px rgba(37,211,102,.65)}}
+  @keyframes brilho{0%,55%{left:-60%}100%{left:130%}}
+  @media (prefers-reduced-motion:reduce){.btn,.btn::after{animation:none}}
 </style>
 </head>
 <body>
