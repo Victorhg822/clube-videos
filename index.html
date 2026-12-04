@@ -62,6 +62,9 @@
        50%{transform:scale(1.04);box-shadow:0 12px 42px rgba(37,211,102,.65)}}
   @keyframes brilho{0%,55%{left:-60%}100%{left:130%}}
   @media (prefers-reduced-motion:reduce){.btn,.btn::after{animation:none}}
+  .iab-tip{margin:12px auto 0;max-width:36ch;text-align:center;font-size:13px;color:var(--yel);
+       background:rgba(255,212,0,.08);border:1px solid rgba(255,212,0,.3);border-radius:10px;padding:8px 12px}
+  .iab-tip[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -112,12 +115,49 @@
 
 <div class="sticky" id="sticky"><a class="btn" href="https://chat.whatsapp.com/J06gM4NSCfNChA5EGrHJSs" rel="noopener">Entrar no grupo grátis</a></div>
 
+<p class="iab-tip" id="iabTip" hidden>Se o WhatsApp não abrir, toque nos <b>3 pontinhos</b> no canto da tela e escolha <b>“Abrir no navegador”</b>.</p>
+
 <script>
   // Mostra o botão fixo quando o botão principal sai da tela
   try{
     var s=document.getElementById('sticky');
     new IntersectionObserver(function(e){s.classList.toggle('on',!e[0].isIntersecting)}).observe(document.getElementById('cta'));
   }catch(e){}
+
+  // Abre o WhatsApp direto pelo app, mesmo dentro do navegador do Facebook/Instagram.
+  // Se não conseguir, cai no link normal do convite.
+  (function(){
+    var CODE='J06gM4NSCfNChA5EGrHJSs';
+    var WEB='https://chat.whatsapp.com/'+CODE;
+    var ua=navigator.userAgent||'';
+    var android=/Android/i.test(ua);
+    var ios=/iPhone|iPad|iPod/i.test(ua);
+    var inApp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Threads/i.test(ua);
+
+    if(inApp){
+      var tip=document.getElementById('iabTip');
+      if(tip){tip.hidden=false;document.querySelector('.free').after(tip);}
+    }
+
+    function abrir(ev){
+      if(!android && !ios) return; // computador: segue o link normal
+      ev.preventDefault();
+      if(android){
+        // intent:// abre o WhatsApp (ou WhatsApp Business); se não tiver, vai pro link web
+        location.href='intent://chat?code='+CODE+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(WEB)+';end';
+      }else{
+        var saiu=false;
+        var marcar=function(){saiu=true;};
+        document.addEventListener('visibilitychange',marcar,{once:true});
+        window.addEventListener('pagehide',marcar,{once:true});
+        location.href='whatsapp://chat?code='+CODE;
+        setTimeout(function(){ if(!saiu && !document.hidden) location.href=WEB; },1600);
+      }
+    }
+
+    var links=document.querySelectorAll('a[href*="chat.whatsapp.com"]');
+    for(var i=0;i<links.length;i++) links[i].addEventListener('click',abrir);
+  })();
 </script>
 </body>
 </html>
