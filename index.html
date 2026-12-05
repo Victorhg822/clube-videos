@@ -134,12 +134,25 @@
     var ios=/iPhone|iPad|iPod/i.test(ua);
     var inApp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Threads/i.test(ua);
 
+    // Contador simples (só números, nenhum dado pessoal). Abrir o site com ?teste não conta.
+    var NS='https://abacus.jasoncameron.dev/hit/clubeprecobaixo-com/';
+    var contar=!/[?&]teste/.test(location.search);
+    function conta(k){ if(!contar) return; try{ fetch(NS+k,{keepalive:true,mode:'cors'}).catch(function(){}); }catch(e){} }
+    conta('visitas');
+    if(inApp) conta('visitas-app');
+
     if(inApp){
       var tip=document.getElementById('iabTip');
       if(tip){tip.hidden=false;document.querySelector('.free').after(tip);}
     }
 
+    var jaContouSaida=false;
     function abrir(ev){
+      conta('cliques');
+      // Se a página sumir logo depois do toque, o WhatsApp (ou o aviso dele) abriu
+      var t0=Date.now();
+      var viu=function(){ if(document.hidden && !jaContouSaida && Date.now()-t0<5000){ jaContouSaida=true; conta('abriu-whatsapp'); } };
+      document.addEventListener('visibilitychange',viu);
       if(!android && !ios) return; // computador: segue o link normal
       ev.preventDefault();
       if(android){
