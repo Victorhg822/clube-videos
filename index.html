@@ -66,6 +66,18 @@
        background:rgba(255,212,0,.08);border:1px solid rgba(255,212,0,.3);border-radius:10px;padding:8px 12px}
   .iab-tip[hidden]{display:none}
 </style>
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1656309585691733');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1656309585691733&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel -->
 </head>
 <body>
 <main>
@@ -153,19 +165,24 @@
       var t0=Date.now();
       var viu=function(){ if(document.hidden && !jaContouSaida && Date.now()-t0<5000){ jaContouSaida=true; conta('abriu-whatsapp'); } };
       document.addEventListener('visibilitychange',viu);
-      if(!android && !ios) return; // computador: segue o link normal
+      // Pixel da Meta: avisa que a pessoa tocou em "Entrar no grupo"
+      try{ if(window.fbq) fbq('track','Lead',{content_name:'Entrar no grupo'}); }catch(e){}
       ev.preventDefault();
-      if(android){
-        // intent:// abre o WhatsApp (ou WhatsApp Business); se não tiver, vai pro link web
-        location.href='intent://chat?code='+CODE+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(WEB)+';end';
-      }else{
-        var saiu=false;
-        var marcar=function(){saiu=true;};
-        document.addEventListener('visibilitychange',marcar,{once:true});
-        window.addEventListener('pagehide',marcar,{once:true});
-        location.href='whatsapp://chat?code='+CODE;
-        setTimeout(function(){ if(!saiu && !document.hidden) location.href=WEB; },1600);
-      }
+      // pequena pausa para o evento do pixel ser enviado antes de sair da página
+      setTimeout(function(){
+        if(!android && !ios){ location.href=WEB; return; } // computador: link normal
+        if(android){
+          // intent:// abre o WhatsApp (ou WhatsApp Business); se não tiver, vai pro link web
+          location.href='intent://chat?code='+CODE+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(WEB)+';end';
+        }else{
+          var saiu=false;
+          var marcar=function(){saiu=true;};
+          document.addEventListener('visibilitychange',marcar,{once:true});
+          window.addEventListener('pagehide',marcar,{once:true});
+          location.href='whatsapp://chat?code='+CODE;
+          setTimeout(function(){ if(!saiu && !document.hidden) location.href=WEB; },1600);
+        }
+      },300);
     }
 
     var links=document.querySelectorAll('a[href*="chat.whatsapp.com"]');
